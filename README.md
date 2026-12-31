@@ -16,7 +16,7 @@ side-by-side checks). AnyScene has its props made by a paid image-to-3D service;
 ## Examples
 
 These rooms run in the browser; click one to walk in it. They were made with the scripts Setwright grew from: same modelling, review
-and bake, but before the object pictures were added.
+and bake, but with another camera model (Pi3X) and before the object pictures were added.
 
 | The picture that went in | The room that came out |
 | --- | --- |
@@ -26,17 +26,6 @@ and bake, but before the object pictures were added.
 | *"a warm modern kitchen and dining room at golden hour"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=golden-hour-kitchen) |
 | ![](examples/library-picture.webp) | [![](examples/library-room.webp)](https://aether-studio-lyart.vercel.app/play#t=winter-library) |
 | *"a cosy home library and reading room on a winter evening"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=winter-library) |
-| ![](examples/bedroom-picture.webp) | [![](examples/bedroom-room.webp)](https://aether-studio-lyart.vercel.app/play#t=sage-hotel-bedroom) |
-| *"a calm boutique-hotel bedroom in soft morning light"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=sage-hotel-bedroom) |
-
-Longer descriptions work too:
-
-| | |
-| --- | --- |
-| [![](examples/bathroom-room.webp)](https://aether-studio-lyart.vercel.app/play#t=bathroom-room) | [![](examples/conservatory-room.webp)](https://aether-studio-lyart.vercel.app/play#t=conservatory-room) |
-| Japanese-influenced bathroom on a courtyard garden | Victorian glasshouse against a brick house |
-| [![](examples/studio-room.webp)](https://aether-studio-lyart.vercel.app/play#t=studio-room) | [![](examples/dining-room.webp)](https://aether-studio-lyart.vercel.app/play#t=dining-room) |
-| Painter's studio under an old roof | Dining room in a stone house by the Mediterranean |
 
 New in Setwright: each important object gets a picture of its own to be modelled from. Codex drew these two from the living room above:
 
@@ -66,7 +55,7 @@ Or in words, to Claude Code or Codex: *"make a photoreal Marrakech courtyard"*, 
 | An NVIDIA graphics card | The scenes in the gallery were made on an RTX 4090 with 32 GB of RAM, on Linux. Nothing smaller has been tried |
 | [Blender](https://www.blender.org/download/) 5.2 | |
 | Python with a few packages | `./setup.sh` gets it |
-| [Pi3X](https://github.com/yyfz/Pi3), optional but recommended | `./setup.sh` gets it too. It measures where the picture was taken from and how far away things are, so the scene matches the picture more closely. Without it (`./setup.sh --no-pi3x`) the agent works that out from the lines of the picture. Its weights are licensed for **non-commercial use only** (CC BY-NC 4.0): leave it out for commercial work |
+| [MapAnything](https://github.com/facebookresearch/map-anything), optional but recommended | `./setup.sh` gets it too. It estimates from the picture where it was taken from, the lens, and how far away things are, so the agent starts from measurements and corrects them against the lines of the picture. Without it (`./setup.sh --no-camera-model`) the agent works all of that out itself. Free for commercial work too |
 | [Claude Code](https://code.claude.com), signed in | Plans, models and reviews the scene. A scene takes hours of agent work and uses your plan or API credit. Without it Codex does this part |
 | Codex, signed in | Optional with your own picture. Draws the picture of a scene from a description, and a picture of each important object to model from. Without it the objects are modelled from your picture alone |
 
@@ -81,7 +70,7 @@ One of the two agents is enough:
 `SCENE_AGENT=codex` or `claude` chooses who models when both are there.
 
 ```bash
-./setup.sh                       # Python and Pi3X, about 12 GB, into .runtime/
+./setup.sh                       # Python and MapAnything, about 12 GB, into .runtime/
 cp local.env.example local.env   # where Blender is, if it is not on the PATH
 ./setwright.sh --check          # what is missing, if anything
 ```
@@ -154,7 +143,7 @@ NO_PUSH=1 ./setwright.sh --publish tea   # only writes the files into Aether: lo
 
 ## What happens
 
-1. **Picture and camera.** The picture is made or copied, and Pi3X finds where it was taken from.
+1. **Picture and camera.** The picture is made or copied, and MapAnything finds where it was taken from.
 2. **Plan.** Claude lists what is in the scene, with real sizes, and picks the objects that decide whether it looks real. Codex
    draws each of them alone, as it is in the picture of the scene.
 3. **Modelling.** Claude builds every object as real geometry by [MODELLING.md](MODELLING.md), the picked
@@ -216,8 +205,6 @@ $T/bake_scene.sh $F/authored.blend $F/../web
 Everything the scenes so far have taught is in [MODELLING.md](MODELLING.md). Add to it when a scene teaches
 something new.
 
-## Licences
+## Licence
 
-Setwright is [MIT](LICENSE). `tools/camera.py` comes from [AHA-3D](https://github.com/KevinXu02/aha-3d) (Apache 2.0,
-[licence](licenses/AHA-3D-LICENSE.txt)). Not included, fetched by `setup.sh`: Pi3X, code BSD 3-Clause, weights CC BY-NC 4.0
-(non-commercial). Blender is GPL; what you make with it is yours.
+[MIT](LICENSE). Parts of `tools/camera.py` come from AHA-3D, under Apache 2.0 ([notice](licenses/AHA-3D-NOTICE.txt)).

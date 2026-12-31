@@ -8,7 +8,7 @@
 #   ./setwright.sh --publish <id>     add it to Aether's gallery, commit and push it (NO_PUSH=1 only writes the files)
 #   ./setwright.sh --check            what is missing on this computer, if anything
 #
-# Everything about a scene is in scenes/<id>. Steps: photo.png -> pi3x/ (camera and 3D points) -> finish/plan.md and
+# Everything about a scene is in scenes/<id>. Steps: photo.png -> camera/ (camera and 3D points) -> finish/plan.md and
 # finish/refs/ (plan.sh) -> finish/authored.blend (author.sh) -> web/scene.glb (bake_scene.sh) -> its review (review_bake.sh).
 # Resumable: each finished step is skipped on a re-run. Settings: README.md.
 set -euo pipefail
@@ -22,7 +22,7 @@ if [ "$mode" = check ]; then
   command -v claude > /dev/null || command -v codex > /dev/null || missing+=("Claude Code or Codex")
   command -v nvidia-smi > /dev/null || missing+=("an NVIDIA GPU")
   command -v codex > /dev/null || echo "note: without Codex every scene needs your own picture (SCENE_PHOTO)"
-  [ -s "$PI3X_CHECKPOINT" ] || echo "note: without Pi3X (./setup.sh) the agent works out the camera of a picture itself"
+  [ -s "$CAMERA_MODEL/model.safetensors" ] || echo "note: without MapAnything (./setup.sh) the agent works out the camera of a picture itself"
   [ ${#missing[@]} -eq 0 ] && exit 0
   (IFS=';'; echo "${missing[*]}"); exit 3
 fi
@@ -56,17 +56,17 @@ if [ ! -s "$photo" ]; then
 fi
 [ -s "$run/prompt.txt" ] && [ -z "$desc" ] || printf '%s\n' "${desc:-the scene in the picture}" > "$run/prompt.txt"
 
-# 2. camera and 3D points (shared GPU lock); without Pi3X the agent works them out from the photo
-if [ ! -s "$run/pi3x/cameras.json" ] && [ -s "$PI3X_CHECKPOINT" ]; then
-  log "finding the camera (Pi3X)"
-  while [ "$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | head -1)" -lt 8000 ]; do log "waiting: Pi3X needs 8000 MB of free GPU memory"; sleep 60; done
-  flock "${AHA3D_GPU_LOCK:-/tmp/aha3d-gpu.lock}" "$PY" "$here/camera.py" "$photo" "$run/pi3x" "$PI3X_REPO" "$PI3X_CHECKPOINT" > "$run/camera.log" 2>&1
+# 2. camera and 3D points (shared GPU lock); without MapAnything the agent works them out from the photo
+if [ ! -s "$run/camera/cameras.json" ] && [ -s "$CAMERA_MODEL/model.safetensors" ]; then
+  log "finding the camera (MapAnything)"
+  while [ "$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | head -1)" -lt 8000 ]; do log "waiting: MapAnything needs 8000 MB of free GPU memory"; sleep 60; done
+  flock "${AHA3D_GPU_LOCK:-/tmp/aha3d-gpu.lock}" "$PY" "$here/camera.py" "$photo" "$run/camera" "$CAMERA_MODEL" > "$run/camera.log" 2>&1
 fi
 
 # 3. the scene: planned, built, reviewed close up and refined
 if [ ! -s "$out/scene.glb" ]; then
   log "planning, building and refining the scene (${SCENE_AGENT:-$(command -v claude > /dev/null && echo claude || echo codex)}, effort ${SCENE_EFFORT:-high})"
-  bash "$here/author.sh" "$run" "$photo" "$run/pi3x" > "$run/author.log" 2>&1
+  bash "$here/author.sh" "$run" "$photo" "$run/camera" > "$run/author.log" 2>&1
   log "$(tail -n 1 "$run/author.log")"
   # 4. the light, by day and by night, baked into the scene's textures
   log "baking the light"

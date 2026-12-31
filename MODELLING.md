@@ -8,7 +8,7 @@ visitor walks around, and nothing looks like a cartoon, up close included.
 
 ## Inputs
 
-The photo, its prompt, and the camera and coloured 3D points Pi3X recovers from it (when it is installed). Fit the camera to the photo's vanishing
+The photo, its prompt, and the camera and coloured 3D points MapAnything estimates from it (when it is installed; lens and tilt can be 5 to 20 degrees off). Fit the camera to the photo's vanishing
 lines first; place and size things from the points, or without them from things of known size, not by guess.
 
 ## The scene

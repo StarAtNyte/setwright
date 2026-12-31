@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and refine one scene in Blender with Claude Code or Codex (ask.sh), until a separate reviewer passes every object.
 #
-#   tools/author.sh <run-dir> <photo.png> <pi3x-dir>
+#   tools/author.sh <run-dir> <photo.png> <camera-dir>
 #
 # plan.sh first lists what is in the scene and gets a picture of each object that matters. Round 1 builds the scene from the
 # photo and those pictures (MODELLING.md). Each later round starts with a fresh reviewer, who sees only the scene, the
@@ -14,7 +14,7 @@
 # The agent runs unattended with its file and shell tools allowed: run it on a machine where that is acceptable.
 # Resumable: a finished round is not repeated.
 set -euo pipefail
-run="$(cd "$1" && pwd)"; photo="$(realpath "$2")"; pi3x="$(realpath -m "$3")"
+run="$(cd "$1" && pwd)"; photo="$(realpath "$2")"; camera_dir="$(realpath -m "$3")"
 . "$(cd "$(dirname "$0")" && pwd)/settings.sh"
 rounds="${SCENE_ROUNDS:-5}"
 fin="$run/finish"; mkdir -p "$fin/closeups"
@@ -22,8 +22,8 @@ fin="$run/finish"; mkdir -p "$fin/closeups"
 
 bash "$here/plan.sh" "$run" "$photo"
 
-camera="Camera and coloured 3D points recovered from the photo: $pi3x (cameras.json is OpenCV camera-to-world, world Z up, scale uncalibrated; reference_samples.npz has vertices, colors, pixel_yx)"
-[ -s "$pi3x/cameras.json" ] || camera="There is no recovered camera and there are no 3D points: work out lens, height and direction from the vanishing lines of the photo, set the scale by things of known size (doors, chairs, sockets), and lay a render over the photo until the edges meet, before you model."
+camera="Camera and coloured 3D points recovered from the photo: $camera_dir (cameras.json is OpenCV camera-to-world, world Z up, an estimate: lens and tilt can be 5 to 20 degrees off, so fit them to the vanishing lines before you trust them; when floor_alignment says no floor was accepted, tilt and height are unknown; metres uncalibrated; reference_samples.npz has vertices, colors, pixel_yx)"
+[ -s "$camera_dir/cameras.json" ] || camera="There is no recovered camera and there are no 3D points: work out lens, height and direction from the vanishing lines of the photo, set the scale by things of known size (doors, chairs, sockets), and lay a render over the photo until the edges meet, before you model."
 
 context="Guide (read it first, it is binding): $home/MODELLING.md
 Photo to match: $photo
