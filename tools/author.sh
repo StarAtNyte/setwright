@@ -14,7 +14,7 @@
 # The agent runs unattended with its file and shell tools allowed: run it on a machine where that is acceptable.
 # Resumable: a finished round is not repeated.
 set -euo pipefail
-run="$(cd "$1" && pwd)"; photo="$(realpath "$2")"; pi3x="$(realpath "$3")"
+run="$(cd "$1" && pwd)"; photo="$(realpath "$2")"; pi3x="$(realpath -m "$3")"
 . "$(cd "$(dirname "$0")" && pwd)/settings.sh"
 rounds="${SCENE_ROUNDS:-5}"
 fin="$run/finish"; mkdir -p "$fin/closeups"
@@ -22,10 +22,13 @@ fin="$run/finish"; mkdir -p "$fin/closeups"
 
 bash "$here/plan.sh" "$run" "$photo"
 
+camera="Camera and coloured 3D points recovered from the photo: $pi3x (cameras.json is OpenCV camera-to-world, world Z up, scale uncalibrated; reference_samples.npz has vertices, colors, pixel_yx)"
+[ -s "$pi3x/cameras.json" ] || camera="There is no recovered camera and there are no 3D points: work out lens, height and direction from the vanishing lines of the photo, set the scale by things of known size (doors, chairs, sockets), and lay a render over the photo until the edges meet, before you model."
+
 context="Guide (read it first, it is binding): $home/MODELLING.md
 Photo to match: $photo
 Prompt the photo came from: $run/prompt.txt
-Camera and coloured 3D points recovered from the photo: $pi3x (cameras.json is OpenCV camera-to-world, world Z up, scale uncalibrated; reference_samples.npz has vertices, colors, pixel_yx)
+$camera
 Plan of the scene and its objects: $fin/plan.md
 Pictures of single objects to model from: $fin/refs/<id>.png, described in $fin/refs.json (there may be none)
 Lessons of earlier sessions on this scene: $fin/NOTES.md, if it is there

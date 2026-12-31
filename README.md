@@ -65,7 +65,8 @@ Or in words, to Claude Code or Codex: *"make a photoreal Marrakech courtyard"*, 
 | --- | --- |
 | An NVIDIA graphics card | The scenes in the gallery were made on an RTX 4090 with 32 GB of RAM, on Linux. Nothing smaller has been tried |
 | [Blender](https://www.blender.org/download/) 5.2 | |
-| [AHA-3D](https://github.com/KevinXu02/aha-3d) with Pi3X (SAM3 is not needed) | Recovers the camera from the picture. Follow its setup guide until `configs/runtime.local.json` works |
+| Python with a few packages | `./setup.sh` gets it |
+| [Pi3X](https://github.com/yyfz/Pi3), optional but recommended | `./setup.sh` gets it too. It measures where the picture was taken from and how far away things are, so the scene matches the picture more closely. Without it (`./setup.sh --no-pi3x`) the agent works that out from the lines of the picture. Its weights are licensed for **non-commercial use only** (CC BY-NC 4.0): leave it out for commercial work |
 | [Claude Code](https://code.claude.com), signed in | Plans, models and reviews the scene. A scene takes hours of agent work and uses your plan or API credit. Without it Codex does this part |
 | Codex, signed in | Optional with your own picture. Draws the picture of a scene from a description, and a picture of each important object to model from. Without it the objects are modelled from your picture alone |
 
@@ -80,8 +81,9 @@ One of the two agents is enough:
 `SCENE_AGENT=codex` or `claude` chooses who models when both are there.
 
 ```bash
-cp local.env.example local.env   # fill in your paths
-./setwright.sh --check                # prints what is missing; nothing when all is there
+./setup.sh                       # Python and Pi3X, about 12 GB, into .runtime/
+cp local.env.example local.env   # where Blender is, if it is not on the PATH
+./setwright.sh --check          # what is missing, if anything
 ```
 
 ## Use it from any agent
@@ -152,7 +154,7 @@ NO_PUSH=1 ./setwright.sh --publish tea   # only writes the files into Aether: lo
 
 ## What happens
 
-1. **Picture and camera.** The picture is made or copied, and AHA-3D finds where it was taken from.
+1. **Picture and camera.** The picture is made or copied, and Pi3X finds where it was taken from.
 2. **Plan.** Claude lists what is in the scene, with real sizes, and picks the objects that decide whether it looks real. Codex
    draws each of them alone, as it is in the picture of the scene.
 3. **Modelling.** Claude builds every object as real geometry by [MODELLING.md](MODELLING.md), the picked
@@ -213,3 +215,9 @@ $T/bake_scene.sh $F/authored.blend $F/../web
 
 Everything the scenes so far have taught is in [MODELLING.md](MODELLING.md). Add to it when a scene teaches
 something new.
+
+## Licences
+
+Setwright is [MIT](LICENSE). `tools/camera.py` comes from [AHA-3D](https://github.com/KevinXu02/aha-3d) (Apache 2.0,
+[licence](licenses/AHA-3D-LICENSE.txt)). Not included, fetched by `setup.sh`: Pi3X, code BSD 3-Clause, weights CC BY-NC 4.0
+(non-commercial). Blender is GPL; what you make with it is yours.

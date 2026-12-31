@@ -17,12 +17,12 @@ mode=make
 case "${1:-}" in --refine | --publish | --check) mode="${1#--}"; shift;; esac
 if [ "$mode" = check ]; then
   missing=()
-  [ -s "$AHA3D_ROOT/configs/runtime.local.json" ] || missing+=("AHA-3D (AHA3D_ROOT)")
   [ -x "$BLENDER" ] || missing+=("Blender 5.2 (BLENDER)")
-  [ -x "$AHA3D" ] && [ -x "$PY" ] || missing+=("the AHA-3D Python environment (AHA3D, AHA3D_PYTHON)")
+  [ -x "$PY" ] || missing+=("Python with its packages (./setup.sh)")
   command -v claude > /dev/null || command -v codex > /dev/null || missing+=("Claude Code or Codex")
   command -v nvidia-smi > /dev/null || missing+=("an NVIDIA GPU")
   command -v codex > /dev/null || echo "note: without Codex every scene needs your own picture (SCENE_PHOTO)"
+  [ -s "$PI3X_CHECKPOINT" ] || echo "note: without Pi3X (./setup.sh) the agent works out the camera of a picture itself"
   [ ${#missing[@]} -eq 0 ] && exit 0
   (IFS=';'; echo "${missing[*]}"); exit 3
 fi
@@ -56,12 +56,11 @@ if [ ! -s "$photo" ]; then
 fi
 [ -s "$run/prompt.txt" ] && [ -z "$desc" ] || printf '%s\n' "${desc:-the scene in the picture}" > "$run/prompt.txt"
 
-# 2. camera and 3D points (GPU, shared lock)
-if [ ! -s "$run/pi3x/cameras.json" ]; then
+# 2. camera and 3D points (shared GPU lock); without Pi3X the agent works them out from the photo
+if [ ! -s "$run/pi3x/cameras.json" ] && [ -s "$PI3X_CHECKPOINT" ]; then
   log "finding the camera (Pi3X)"
   while [ "$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits | head -1)" -lt 8000 ]; do log "waiting: Pi3X needs 8000 MB of free GPU memory"; sleep 60; done
-  rm -rf "$run/pi3x"
-  ( cd "$AHA3D_ROOT" && flock "${AHA3D_GPU_LOCK:-/tmp/aha3d-gpu.lock}" "$AHA3D" prep --image "$photo" --out "$run/pi3x" --runtime configs/runtime.local.json )
+  flock "${AHA3D_GPU_LOCK:-/tmp/aha3d-gpu.lock}" "$PY" "$here/camera.py" "$photo" "$run/pi3x" "$PI3X_REPO" "$PI3X_CHECKPOINT" > "$run/camera.log" 2>&1
 fi
 
 # 3. the scene: planned, built, reviewed close up and refined

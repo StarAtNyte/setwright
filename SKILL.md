@@ -14,7 +14,9 @@ that folder's full path. The bar: photographic, never cartoonish, for every obje
     ./setwright.sh --refine <id> "<what the user wants better, in their words>"
     NO_PUSH=1 ./setwright.sh --publish <id>                    into the Aether studio on this computer, to walk in it
 
-1. Run `--check` first. For what is missing see "What you need" in [README.md](README.md); paths of this computer go in
+1. Run `--check` first. `./setup.sh` gets Python and Pi3X (12 GB; ask first). Pi3X is optional but
+   recommended: it measures the camera and distances in the picture, for a closer match. Its weights are for non-commercial use
+   only: for commercial work install with `--no-pi3x`, or set `PI3X_CHECKPOINT=` (empty) for the run. For the rest see "What you need" in [README.md](README.md); paths of this computer go in
    `local.env` (copy `local.env.example`), nowhere else.
 2. Choose a short new id. A scene takes hours and uses the graphics card and the user's Claude Code or Codex plan: say so, ask
    first when something else is using the card, and start it so that it outlives your session:

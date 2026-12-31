@@ -8,8 +8,8 @@ visitor walks around, and nothing looks like a cartoon, up close included.
 
 ## Inputs
 
-The photo, its prompt, and the camera and coloured 3D points AHA-3D recovers from it. Fit the camera to the photo's vanishing
-lines first; place and size things from the points, not by guess.
+The photo, its prompt, and the camera and coloured 3D points Pi3X recovers from it (when it is installed). Fit the camera to the photo's vanishing
+lines first; place and size things from the points, or without them from things of known size, not by guess.
 
 ## The scene
 
