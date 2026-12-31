@@ -24,8 +24,6 @@ and bake, but before the object pictures were added.
 | *"a bright Scandinavian living room in late-afternoon sun"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=sunlit-living-room) |
 | ![](examples/kitchen-picture.webp) | [![](examples/kitchen-room.webp)](https://aether-studio-lyart.vercel.app/play#t=golden-hour-kitchen) |
 | *"a warm modern kitchen and dining room at golden hour"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=golden-hour-kitchen) |
-| ![](examples/library-picture.webp) | [![](examples/library-room.webp)](https://aether-studio-lyart.vercel.app/play#t=winter-library) |
-| *"a cosy home library and reading room on a winter evening"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=winter-library) |
 
 New in Setwright: each important object gets a picture of its own to be modelled from. Codex drew these two from the living room above:
 
