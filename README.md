@@ -3,8 +3,8 @@
 Photoreal places from a description or a picture, indoors or outdoors, walkable in the browser by day and by night. One workflow on your own computer:
 Claude Code plans, models and reviews in Blender, Codex draws the pictures (one of them is enough), Cycles bakes the light. No other paid service.
 
-    ./setwright.sh tea "a small Japanese tea room at dusk, tatami, paper screens, a garden outside"
-    ./setwright.sh alley "a narrow Lisbon alley after rain, tiled fronts, laundry, a cafe with two tables"
+    python3 setwright.py tea "a small Japanese tea room at dusk, tatami, paper screens, a garden outside"
+    python3 setwright.py alley "a narrow Lisbon alley after rain, tiled fronts, laundry, a cafe with two tables"
 
 Interiors are what it has been proven on. Outdoor places use the same steps and have rules of their own in
 [MODELLING.md](MODELLING.md), but none has been taken through a full run yet; keep them to about 25 m across.
@@ -36,13 +36,13 @@ New in Setwright: each important object gets a picture of its own to be modelled
 
 ```bash
 # a room, a shop, a hall
-./setwright.sh bakery "a small Paris bakery just before opening, bread on wooden racks, marble counter, warm lamps, blue street outside"
+python3 setwright.py bakery "a small Paris bakery just before opening, bread on wooden racks, marble counter, warm lamps, blue street outside"
 # outdoors
-./setwright.sh courtyard "a Marrakech courtyard at noon, zellige fountain, orange trees, carved doors, deep shade under the arches"
+python3 setwright.py courtyard "a Marrakech courtyard at noon, zellige fountain, orange trees, carved doors, deep shade under the arches"
 # your own photo (this is also the way without Codex)
-SCENE_PHOTO=~/Pictures/kitchen.jpg ./setwright.sh kitchen "our kitchen; the blue tiles and the old table matter most"
+python3 setwright.py kitchen --photo ~/Pictures/kitchen.jpg "our kitchen; the blue tiles and the old table matter most"
 # make a finished one better
-./setwright.sh --refine bakery "the bread looks plastic, and the lamps are too bright"
+python3 setwright.py --refine bakery "the bread looks plastic, and the lamps are too bright"
 ```
 
 Or in words, to Claude Code or Codex: *"make a photoreal Marrakech courtyard"*, *"turn this photo into a room I can walk in"*,
@@ -52,10 +52,11 @@ Or in words, to Claude Code or Codex: *"make a photoreal Marrakech courtyard"*, 
 
 | | Notes |
 | --- | --- |
-| An NVIDIA graphics card | The scenes in the gallery were made on an RTX 4090 with 32 GB of RAM, on Linux. Nothing smaller has been tried |
+| Linux, Windows or macOS | The same Python program on each. Only Linux has been tried so far. On Windows write `python` for `python3`; Claude Code there also wants [Git for Windows](https://git-scm.com/downloads/win) |
+| An NVIDIA graphics card | The scenes in the gallery were made on an RTX 4090 with 32 GB of RAM. Nothing smaller has been tried. Without one Blender uses an AMD, Intel or Apple card, or the processor, which may be very slow |
 | [Blender](https://www.blender.org/download/) 5.2 | |
-| Python with a few packages | `./setup.sh` gets it |
-| [Pi3X](https://github.com/yyfz/Pi3), optional but recommended | `./setup.sh` gets it too. It estimates where the picture was taken from and how far away things are, so the scene matches the picture more closely. Without it (`./setup.sh --no-pi3x`) the agent works that out from the lines of the picture. Its weights are for **non-commercial use only**: leave it out for commercial work |
+| Python 3.9 or newer, with a few packages | `setwright.py --setup` gets it |
+| [Pi3X](https://github.com/yyfz/Pi3), optional but recommended | `setwright.py --setup` gets it too. It estimates where the picture was taken from and how far away things are, so the scene matches the picture more closely. Without it (`setwright.py --setup --no-pi3x`) the agent works that out from the lines of the picture. Its weights are for **non-commercial use only**: leave it out for commercial work |
 | [Claude Code](https://code.claude.com), signed in | Plans, models and reviews the scene. A scene takes hours of agent work and uses your plan or API credit. Without it Codex does this part |
 | Codex, signed in | Optional with your own picture. Draws the picture of a scene from a description, and a picture of each important object to model from. Without it the objects are modelled from your picture alone |
 
@@ -64,15 +65,15 @@ One of the two agents is enough:
 | You have | What happens |
 | --- | --- |
 | Both | Claude Code models and reviews, Codex draws. The way the finished scenes so far were made |
-| Only Claude Code | Bring your own picture (`SCENE_PHOTO`). Everything else is the same, without pictures of single objects |
+| Only Claude Code | Bring your own picture (`--photo`). Everything else is the same, without pictures of single objects |
 | Only Codex | Codex does everything. No full scene has been made this way yet, and it uses much more of your Codex plan |
 
 `SCENE_AGENT=codex` or `claude` chooses who models when both are there.
 
 ```bash
-./setup.sh                       # Python and Pi3X, about 12 GB, into .runtime/
+python3 setwright.py --setup     # Python and Pi3X, about 12 GB, into .runtime/
 cp local.env.example local.env   # where Blender is, if it is not on the PATH
-./setwright.sh --check          # what is missing, if anything
+python3 setwright.py --check     # what is missing, if anything
 ```
 
 ## Use it from any agent
@@ -81,8 +82,8 @@ This folder is an [Agent Skill](https://agentskills.io). Link it into Claude Cod
 from any folder, for example *"make a photoreal room: a small Japanese tea room at dusk"*:
 
 ```bash
-./install.sh                    # ~/.claude/skills and ~/.agents/skills
-./install.sh ~/other/skills     # also for an agent that keeps its skills elsewhere
+python3 setwright.py --install                     # ~/.claude/skills and ~/.agents/skills
+python3 setwright.py --install ~/other/skills      # also for an agent that keeps its skills elsewhere
 ```
 
 Whichever agent you ask, Claude Code does the modelling when it is installed, else Codex.
@@ -93,14 +94,14 @@ Ask your agent, or run the command yourself:
 
 ```bash
 # from a description
-./setwright.sh tea "a small Japanese tea room at dusk, tatami, paper screens, a garden outside"
+python3 setwright.py tea "a small Japanese tea room at dusk, tatami, paper screens, a garden outside"
 # from a picture
-SCENE_PHOTO=~/Pictures/room.jpg ./setwright.sh myroom "keep the green armchair"
+python3 setwright.py myroom --photo ~/Pictures/room.jpg "keep the green armchair"
 ```
 
 - `tea` is the scene's id: short, new for each scene.
 - Everything about the scene is in `scenes/tea`, which git ignores. Nothing is published.
-- It takes hours. Run it in tmux. If it stops, run the same command again: finished steps are kept.
+- It takes hours. With `--background` it goes on after you close the terminal and writes to `scenes/tea/scene.log`. If it stops, run the same command again: finished steps are kept.
 - The agent runs unattended, with its file and shell tools allowed and no sandbox (Codex's sandbox hides the graphics card). Use a computer where that is acceptable.
 - A picture shows one side of a scene. The rest is invented.
 
@@ -108,9 +109,9 @@ SCENE_PHOTO=~/Pictures/room.jpg ./setwright.sh myroom "keep the green armchair"
 
 ```bash
 # more rounds of review and repair, a new bake, a review of the bake
-./setwright.sh --refine tea
+python3 setwright.py --refine tea
 # the same, starting with what you want better
-./setwright.sh --refine tea "the plants look plastic, and the cushions need real folds"
+python3 setwright.py --refine tea "the plants look plastic, and the cushions need real folds"
 ```
 
 Run it as often as you like: each run goes on from the last scene and writes its own `web_refined<n>` folder, and the scene
@@ -122,8 +123,8 @@ before each repair stays beside it. If it is interrupted, the same command conti
 (`AETHER_ROOT`), which also compresses it and makes its thumbnail and tour:
 
 ```bash
-NO_PUSH=1 ./setwright.sh --publish tea   # only writes the files into Aether: look with `npm run dev`, under Scenes
-./setwright.sh --publish tea             # also commits and pushes them to Aether's main branch, which makes the scene public
+python3 setwright.py --publish tea --no-push   # only writes the files into Aether: look with `npm run dev`, under Scenes
+python3 setwright.py --publish tea             # also commits and pushes them to Aether's main branch, which makes the scene public
 ```
 
 ## Settings
@@ -174,13 +175,13 @@ blender -b $F/authored.blend --python $T/shots.py -- $F/shots.json shots
 # tinted glass and water that would bake black
 blender -b $F/authored.blend --python $T/fix_glass.py -- $F/fixed.blend
 # a small trial of the parts that go wrong most, before hours of baking
-$T/bake_test.sh $F/authored.blend trial '(?i)glass|bulb|shade|flame|candle|curtain|plant'
+python3 $T/bake_test.py $F/authored.blend trial '(?i)glass|bulb|shade|flame|candle|curtain|plant'
 # after a full bake: only some objects again, in the same folder
-BAKE_ONLY='(?i)tumbler|vase' $T/bake_scene.sh $F/authored.blend $F/../web
+python3 $T/bake_scene.py $F/authored.blend $F/../web --only '(?i)tumbler|vase'
 # review and repair a baked scene
-$T/review_bake.sh $F/.. $F/../photo.png $F/../web
+python3 $T/review_bake.py $F/.. $F/../photo.png $F/../web
 # the full bake
-$T/bake_scene.sh $F/authored.blend $F/../web
+python3 $T/bake_scene.py $F/authored.blend $F/../web
 ```
 
 `shots.json` lists the views as `[{"name", "position", "target", "fov"}]`, in metres with Z up; the first twelve become the scene's tour.
@@ -197,10 +198,10 @@ $T/bake_scene.sh $F/authored.blend $F/../web
 | A thin dark line across a rug or cloth | Its hem was unwrapped over its own pattern. `mend_textures.py '^rug' scene.glb` repaints such places; name only the objects that show it |
 | Blurred small print or weave | Give the object the custom property `bake_px` (1024, 2048 or 4096) |
 | A lamp that stays dark at night, or night that looks like day | The light, the World or the glowing material has no `night` property |
-| Only the night is wrong | Correct the scene and save it as `source.blend` in the old bake's folder, then `NIGHT_OF=old bake_scene.sh new` bakes the night alone. Only for changes of light: moved or new objects need a full bake |
+| Only the night is wrong | Correct the scene and save it as `source.blend` in the old bake's folder, then `bake_scene.py --night-of old new` bakes the night alone. Only for changes of light: moved or new objects need a full bake |
 | A hard line of light across the ceiling | An invisible area light in mid-room. Remove it; use windows and lamps |
 | Blender disappears, or the computer runs out of memory | Too many processes. Close other Blender windows and run the same command again with `BAKE_JOBS=1`: it goes on from the last saved batch. For a very large scene also set `BAKE_PARTS=8` from the start |
-| The bake stops when you close the terminal | Start it with `systemd-run --user` or in tmux |
+| The bake stops when you close the terminal | Start it with `--background` |
 
 Everything the scenes so far have taught is in [MODELLING.md](MODELLING.md). Add to it when a scene teaches
 something new.

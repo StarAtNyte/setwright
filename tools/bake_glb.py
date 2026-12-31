@@ -25,6 +25,9 @@ import bpy
 import mathutils
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from card import use_gpu
+
 argv = sys.argv[sys.argv.index('--') + 1:]
 OUT = argv[0]
 DENSITY = float(argv[1]) if len(argv) > 1 else 220.0
@@ -39,17 +42,7 @@ t0 = time.time()
 
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
-prefs = bpy.context.preferences.addons['cycles'].preferences
-for kind in ('OPTIX', 'CUDA'):
-    try:
-        prefs.compute_device_type = kind
-        prefs.get_devices()
-        for d in prefs.devices:
-            d.use = d.type == kind
-        break
-    except TypeError:
-        continue
-scene.cycles.device = os.environ.get('BAKE_DEVICE', 'GPU')
+scene.cycles.device = use_gpu()
 scene.cycles.samples = SAMPLES
 scene.cycles.sample_clamp_indirect /= 2 ** max(scene.view_settings.exposure, 0)  # the limit on stray bright samples counts before the exposure: unscaled, a room exposed by 4 stops speckles
 scene.cycles.use_denoising = False  # unused by baking, but it would hold GPU memory

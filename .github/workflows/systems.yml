@@ -1,0 +1,47 @@
+# Setwright on Windows, macOS and Linux: every step with stand-ins, and a tiny real bake without a graphics card.
+# Not run by itself on main: start it by hand under Actions, or push a branch test/<anything>.
+name: systems
+on:
+  workflow_dispatch:
+  push:
+    branches: ['test/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, blender: windows-x64.zip }
+          - { os: macos-latest, blender: macos-arm64.dmg }
+          - { os: ubuntu-latest, blender: linux-x64.tar.xz }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - name: Setup without Pi3X
+        run: python setwright.py --setup --no-pi3x || true
+      - name: Every step with stand-ins
+        run: |
+          .runtime/python/bin/python tests/dry_run.py || .runtime/python/Scripts/python.exe tests/dry_run.py
+      - name: Blender
+        run: |
+          curl -sSfLO https://download.blender.org/release/Blender5.2/blender-5.2.5-${{ matrix.blender }}
+          case "${{ matrix.blender }}" in
+            *.zip) 7z x -y blender-*.zip > /dev/null; mkdir -p "/c/Program Files/Blender Foundation"; mv blender-5.2.5-windows-x64 "/c/Program Files/Blender Foundation/Blender 5.2";;
+            *.dmg) hdiutil attach -quiet blender-*.dmg -mountpoint /tmp/dmg; cp -R /tmp/dmg/Blender.app /Applications/;;
+            *) sudo apt-get install -qqy libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 > /dev/null; tar xf blender-*.tar.xz; echo "$PWD/blender-5.2.5-linux-x64" >> "$GITHUB_PATH";;
+          esac
+      - name: A tiny real bake
+        run: |
+          python tools/settings.py
+          python tests/small_bake.py small
+      - name: Logs
+        if: failure()
+        run: tail -n 40 small/web/*.log small/trial/*.log || true

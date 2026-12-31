@@ -1,6 +1,6 @@
 # Modelling a photoreal place in Blender
 
-The brief for whoever (person or agent) builds the scene that `setwright.sh` bakes. It takes the scene from
+The brief for whoever (person or agent) builds the scene that `setwright.py` bakes. It takes the scene from
 `scenes/<id>/finish/authored.blend`.
 
 The bar: rendered in Cycles from the photo's camera the room is very hard to tell from the photo, it still looks real when a
@@ -25,7 +25,7 @@ lines first; place and size things from the points, or without them from things 
 
 ## Objects with a picture of their own
 
-`plan.sh` leaves a picture of each important object in `refs/<id>.png`: that object alone, in plain light. It decides how the
+`plan.py` leaves a picture of each important object in `refs/<id>.png`: that object alone, in plain light. It decides how the
 object looks; the photo decides where it stands and how it is lit.
 
 - Before modelling one, open its picture and name its parts, joints, materials and wear. Model those parts, not a likeness.

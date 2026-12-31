@@ -2,7 +2,7 @@
 
 blender -b SCENE.blend --python compare_refs.py -- REFS_DIR OUT_DIR [ID_REGEX] [SIZE_PX] [SAMPLES]
 
-REFS_DIR holds <id>.png (plan.sh). Every object that belongs to a picture carries the custom property `ref` = that id; all
+REFS_DIR holds <id>.png (plan.py). Every object that belongs to a picture carries the custom property `ref` = that id; all
 objects with the same id are shown together. Writes OUT_DIR/<id>.png: the picture, the object alone in the same soft studio
 light from the same three-quarter view, and the same in plain clay, which shows what is real shape and what is only texture.
 The object's front looks along -Y; if it is turned in the scene, give one of its objects `ref_front` = the direction its front

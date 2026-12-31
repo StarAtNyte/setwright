@@ -122,7 +122,7 @@ frame, y, x = np.unravel_index(picked, valid.shape)
 os.makedirs(out, exist_ok=True)
 np.savez(os.path.join(out, 'reference_samples.npz'), vertices=points[frame, y, x] @ transform[:3, :3].T + transform[:3, 3],
          colors=rgb[frame, y, x], pixel_yx=np.column_stack((y, x)))
-with open(os.path.join(out, 'cameras.json'), 'w') as f:  # last: setwright.sh takes it as the sign that this step is done
+with open(os.path.join(out, 'cameras.json'), 'w') as f:  # last: setwright.py takes it as the sign that this step is done
     json.dump({'convention': 'camera-to-world OpenCV camera axes (right, down, forward); aligned world Z up', 'units': 'predicted metres; uncalibrated',
                'floor_alignment': floor, 'original_size_wh': [ow, oh], 'processed_size_wh': [width, height],
                'frames': [{'c2w': pose.tolist(), 'intrinsics': k[0].tolist()}]}, f, indent=2)

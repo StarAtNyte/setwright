@@ -13,16 +13,14 @@ import sys
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from card import use_gpu
+
 shots, out, *rest = sys.argv[sys.argv.index('--') + 1:]
 pattern = re.compile(rest[0] if rest else '.')
 height, samples = int(rest[1]) if len(rest) > 1 else 1024, int(rest[2]) if len(rest) > 2 else 160
 scene = bpy.context.scene
-prefs = bpy.context.preferences.addons['cycles'].preferences
-prefs.compute_device_type = 'OPTIX'
-prefs.get_devices()
-for d in prefs.devices:
-    d.use = d.type == 'OPTIX'
-scene.render.engine, scene.cycles.device, scene.cycles.samples = 'CYCLES', 'GPU', samples
+scene.render.engine, scene.cycles.device, scene.cycles.samples = 'CYCLES', use_gpu(), samples
 scene.cycles.use_denoising, scene.render.use_persistent_data = True, True
 scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = height * 3 // 2, height, 100
 
