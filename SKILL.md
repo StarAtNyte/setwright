@@ -14,7 +14,7 @@ that folder's full path. The bar: photographic, never cartoonish, for every obje
     python3 setwright.py --refine <id> "<what the user wants better, in their words>"
     python3 setwright.py --publish <id> --no-push              into the Aether studio on this computer, to walk in it
 
-It is the same on Linux, Windows (`python` instead of `python3`) and macOS; so far only Linux has been tried. When something in it
+It is the same on Linux, Windows (`python` instead of `python3`) and macOS; whole scenes have only been made on Linux so far. When something in it
 fails on another system, repair the script rather than working around it, and tell the user.
 
 1. Run `--check` first. `--setup` gets Python and Pi3X (12 GB; ask first). Pi3X is optional but
@@ -53,7 +53,7 @@ Do the same loop yourself when the user wants one thing better now, or brings an
    and say plainly what is still wrong.
 
 **With Blender open.** When the user wants to watch or join in, do this loop in their open Blender instead of a hidden one: through the
-tools of [Blender MCP](https://github.com/ahujasid/blender-mcp), if this session has them (else offer to set it up: its add-on in Blender,
+tools of [Blender MCP](https://github.com/ahujasid/mcp-for-blender), if this session has them (else offer to set it up: its add-on in Blender,
 its server in the agent). Work in small steps, look at the viewport or a small render after each, and leave alone what the user is
 changing. Save a copy before the first change. The close-up tools read a saved file, so save before you run them. Bake without a window: it
 takes hours and would block the open one.

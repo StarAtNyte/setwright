@@ -52,7 +52,7 @@ Or in words, to Claude Code or Codex: *"make a photoreal Marrakech courtyard"*, 
 
 | | Notes |
 | --- | --- |
-| Linux, Windows or macOS | The same Python program on each. Only Linux has been tried so far. On Windows write `python` for `python3`; Claude Code there also wants [Git for Windows](https://git-scm.com/downloads/win) |
+| Linux, Windows or macOS | The same Python program on each. Its steps and a tiny bake are tested on all three (`.github/workflows/systems.yml`); whole scenes have only been made on Linux. On Windows write `python` for `python3`; Claude Code there also wants [Git for Windows](https://git-scm.com/downloads/win) |
 | An NVIDIA graphics card | The scenes in the gallery were made on an RTX 4090 with 32 GB of RAM. Nothing smaller has been tried. Without one Blender uses an AMD, Intel or Apple card, or the processor, which may be very slow |
 | [Blender](https://www.blender.org/download/) 5.2 | |
 | Python 3.9 or newer, with a few packages | `setwright.py --setup` gets it |
@@ -162,7 +162,7 @@ python3 setwright.py --publish tea             # also commits and pushes them to
 
 One run gives a good first version, and `--refine` repeats the rounds. To work on single objects yourself: the scene is
 `scenes/<id>/finish/authored.blend`. Open a copy in Blender and work on it yourself, or together with your agent through
-[Blender MCP](https://github.com/ahujasid/blender-mcp), or let the agent improve it without a window. Then, with
+[Blender MCP](https://github.com/ahujasid/mcp-for-blender), or let the agent improve it without a window. Then, with
 `T=tools` and `F=scenes/<id>/finish`:
 
 ```bash
