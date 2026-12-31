@@ -40,7 +40,7 @@ if __name__ == '__main__':
     (out / 'scene.py').write_text(SCENE)
     (out / 'shots.json').write_text(json.dumps([{'name': 'front', 'position': [0, -2.5, 1.5], 'target': [0, 0, .3], 'fov': 50}]))
     subprocess.run([BLENDER, '-b', '--python-exit-code', '1', '--python', out / 'scene.py', '--', out / 'authored.blend'], check=True)
-    small = {**os.environ, 'BAKE_SAMPLES': '4', 'BAKE_DENSITY': '60', 'BAKE_PARTS': '2'}
+    small = {**os.environ, 'BAKE_SAMPLES': '4', 'BAKE_DENSITY': '60', 'BAKE_PARTS': '2', 'BAKE_BACKDROP': '512'}
     for step in (['bake_scene.py', out / 'authored.blend', out / 'web'], ['bake_scene.py', out / 'authored.blend', out / 'web', '--only', 'box|nothing'], ['bake_test.py', out / 'authored.blend', out / 'trial', 'box']):
         subprocess.run([sys.executable, ROOT / 'tools' / step[0], *step[1:]], env=small, check=True)
     assert (out / 'web/scene.glb').stat().st_size > 5000 and (out / 'trial/front_night.png').is_file()

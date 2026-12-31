@@ -273,7 +273,7 @@ def denoise(rgb):
         ng.links.new(src.outputs[0], dn.inputs['Image'])
         ng.links.new(dn.outputs[0], out.inputs[0])
         sc.compositing_node_group = ng
-        sc.render.engine = 'BLENDER_WORKBENCH'
+        sc.render.engine, sc.cycles.device, sc.cycles.samples, sc.cycles.use_denoising = 'CYCLES', 'CPU', 1, False  # the empty scene is not used; Workbench would need a display
         sc.camera = bpy.data.objects.new('denoise', bpy.data.cameras.new('denoise'))
         sc.collection.objects.link(sc.camera)
         sc.render.image_settings.file_format = 'OPEN_EXR'
