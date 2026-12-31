@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and refine one scene's Blender scene with Claude Code, until a separate reviewer passes every object.
+# Build and refine one scene in Blender with Claude Code or Codex (ask.sh), until a separate reviewer passes every object.
 #
 #   tools/author.sh <run-dir> <photo.png> <pi3x-dir>
 #
@@ -11,7 +11,7 @@
 # SCENE_REFS  most object pictures (default 16, 0 for none; see plan.sh); SCENE_ROUNDS  most review rounds (default 5); SCENE_MODEL, SCENE_EFFORT and SCENE_WISH: see ask.sh
 # SCENE_REFINE=1  the scene is finished already: go on with new reviews after its last one
 #
-# Claude runs unattended with its file and shell tools allowed: run it on a machine where that is acceptable.
+# The agent runs unattended with its file and shell tools allowed: run it on a machine where that is acceptable.
 # Resumable: a finished round is not repeated.
 set -euo pipefail
 run="$(cd "$1" && pwd)"; photo="$(realpath "$2")"; pi3x="$(realpath "$3")"

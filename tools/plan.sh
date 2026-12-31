@@ -3,7 +3,7 @@
 #
 #   tools/plan.sh <run-dir> <photo.png>
 #
-# Claude writes finish/plan.md (the scene, its zones, its light sources, every object with its real size) and
+# The agent (ask.sh) writes finish/plan.md (the scene, its zones, its light sources, every object with its real size) and
 # finish/refs.json, the objects worth a picture of their own. Codex then draws each of them alone, as it is in the photo, into
 # finish/refs/<id>.png. The builder models from those pictures and compare_refs.py puts each object beside its own.
 #

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One photoreal scene from a description or a picture: modelled in Blender by Claude Code, drawn object by object by Codex,
+# One photoreal scene from a description or a picture: modelled in Blender by Claude Code (or Codex), drawn object by object by Codex,
 # reviewed, and baked for the browser.
 #
 #   ./setwright.sh <id> "<description>"
@@ -20,9 +20,9 @@ if [ "$mode" = check ]; then
   [ -s "$AHA3D_ROOT/configs/runtime.local.json" ] || missing+=("AHA-3D (AHA3D_ROOT)")
   [ -x "$BLENDER" ] || missing+=("Blender 5.2 (BLENDER)")
   [ -x "$AHA3D" ] && [ -x "$PY" ] || missing+=("the AHA-3D Python environment (AHA3D, AHA3D_PYTHON)")
-  command -v claude > /dev/null || missing+=("Claude Code")
-  command -v codex > /dev/null || missing+=("Codex (only a scene from your own picture can do without)")
+  command -v claude > /dev/null || command -v codex > /dev/null || missing+=("Claude Code or Codex")
   command -v nvidia-smi > /dev/null || missing+=("an NVIDIA GPU")
+  command -v codex > /dev/null || echo "note: without Codex every scene needs your own picture (SCENE_PHOTO)"
   [ ${#missing[@]} -eq 0 ] && exit 0
   (IFS=';'; echo "${missing[*]}"); exit 3
 fi
@@ -50,6 +50,7 @@ if [ ! -s "$photo" ] && [ -n "${SCENE_PHOTO:-}" ]; then
 fi
 if [ ! -s "$photo" ]; then
   [ -n "$desc" ] || { echo "no photo and no description for $id" >&2; exit 2; }
+  command -v codex > /dev/null || { echo "Codex, which draws the picture, is not installed: give your own with SCENE_PHOTO=picture.jpg" >&2; exit 2; }
   log "drawing the photo"
   bash "$here/gen_image.sh" "$desc" "$photo"
 fi
@@ -65,7 +66,7 @@ fi
 
 # 3. the scene: planned, built, reviewed close up and refined
 if [ ! -s "$out/scene.glb" ]; then
-  log "planning, building and refining the scene (${SCENE_MODEL:-opus}, effort ${SCENE_EFFORT:-high})"
+  log "planning, building and refining the scene (${SCENE_AGENT:-$(command -v claude > /dev/null && echo claude || echo codex)}, effort ${SCENE_EFFORT:-high})"
   bash "$here/author.sh" "$run" "$photo" "$run/pi3x" > "$run/author.log" 2>&1
   log "$(tail -n 1 "$run/author.log")"
   # 4. the light, by day and by night, baked into the scene's textures

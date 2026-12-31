@@ -1,7 +1,7 @@
 # Setwright
 
 Photoreal places from a description or a picture, indoors or outdoors, walkable in the browser by day and by night. One workflow on your own computer:
-Claude Code plans, models and reviews in Blender, Codex draws the pictures, Cycles bakes the light. No other paid service.
+Claude Code plans, models and reviews in Blender, Codex draws the pictures (one of them is enough), Cycles bakes the light. No other paid service.
 
     ./setwright.sh tea "a small Japanese tea room at dusk, tatami, paper screens, a garden outside"
     ./setwright.sh alley "a narrow Lisbon alley after rain, tiled fronts, laundry, a cafe with two tables"
@@ -13,6 +13,52 @@ It joins two workflows: the photo-matched, reviewed and baked scenes made for Ae
 [AnyScene](https://github.com/apekshik/anyscene) dresses a set (a plan of props first, a reference picture for each, then
 side-by-side checks). AnyScene has its props made by a paid image-to-3D service; here Claude models them from Codex's pictures.
 
+## Examples
+
+These rooms run in the browser; click one to walk in it. They were made with the scripts Setwright grew from: same modelling, review
+and bake, but before the object pictures were added.
+
+| The picture that went in | The room that came out |
+| --- | --- |
+| ![](examples/living-picture.webp) | [![](examples/living-room.webp)](https://aether-studio-lyart.vercel.app/play#t=sunlit-living-room) |
+| *"a bright Scandinavian living room in late-afternoon sun"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=sunlit-living-room) |
+| ![](examples/kitchen-picture.webp) | [![](examples/kitchen-room.webp)](https://aether-studio-lyart.vercel.app/play#t=golden-hour-kitchen) |
+| *"a warm modern kitchen and dining room at golden hour"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=golden-hour-kitchen) |
+| ![](examples/library-picture.webp) | [![](examples/library-room.webp)](https://aether-studio-lyart.vercel.app/play#t=winter-library) |
+| *"a cosy home library and reading room on a winter evening"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=winter-library) |
+| ![](examples/bedroom-picture.webp) | [![](examples/bedroom-room.webp)](https://aether-studio-lyart.vercel.app/play#t=sage-hotel-bedroom) |
+| *"a calm boutique-hotel bedroom in soft morning light"* | [Walk in it](https://aether-studio-lyart.vercel.app/play#t=sage-hotel-bedroom) |
+
+Longer descriptions work too:
+
+| | |
+| --- | --- |
+| [![](examples/bathroom-room.webp)](https://aether-studio-lyart.vercel.app/play#t=bathroom-room) | [![](examples/conservatory-room.webp)](https://aether-studio-lyart.vercel.app/play#t=conservatory-room) |
+| Japanese-influenced bathroom on a courtyard garden | Victorian glasshouse against a brick house |
+| [![](examples/studio-room.webp)](https://aether-studio-lyart.vercel.app/play#t=studio-room) | [![](examples/dining-room.webp)](https://aether-studio-lyart.vercel.app/play#t=dining-room) |
+| Painter's studio under an old roof | Dining room in a stone house by the Mediterranean |
+
+New in Setwright: each important object gets a picture of its own to be modelled from. Codex drew these two from the living room above:
+
+| ![](examples/object-leather_armchair.webp) | ![](examples/object-fiddle_leaf_fig.webp) |
+| --- | --- |
+
+### Things to ask for
+
+```bash
+# a room, a shop, a hall
+./setwright.sh bakery "a small Paris bakery just before opening, bread on wooden racks, marble counter, warm lamps, blue street outside"
+# outdoors
+./setwright.sh courtyard "a Marrakech courtyard at noon, zellige fountain, orange trees, carved doors, deep shade under the arches"
+# your own photo (this is also the way without Codex)
+SCENE_PHOTO=~/Pictures/kitchen.jpg ./setwright.sh kitchen "our kitchen; the blue tiles and the old table matter most"
+# make a finished one better
+./setwright.sh --refine bakery "the bread looks plastic, and the lamps are too bright"
+```
+
+Or in words, to Claude Code or Codex: *"make a photoreal Marrakech courtyard"*, *"turn this photo into a room I can walk in"*,
+*"the cushions in sofa.blend look fake, refine them until they look real"*.
+
 ## What you need
 
 | | Notes |
@@ -20,8 +66,18 @@ side-by-side checks). AnyScene has its props made by a paid image-to-3D service;
 | An NVIDIA graphics card | The scenes in the gallery were made on an RTX 4090 with 32 GB of RAM, on Linux. Nothing smaller has been tried |
 | [Blender](https://www.blender.org/download/) 5.2 | |
 | [AHA-3D](https://github.com/KevinXu02/aha-3d) with Pi3X (SAM3 is not needed) | Recovers the camera from the picture. Follow its setup guide until `configs/runtime.local.json` works |
-| [Claude Code](https://code.claude.com), signed in | Models and reviews the scene. A scene takes hours of agent work and uses your plan or API credit |
-| Codex, signed in | Draws the picture of a scene from a description, and a picture of each important object to model from. With your own picture of the scene it can be left out; the objects are then modelled from that picture alone |
+| [Claude Code](https://code.claude.com), signed in | Plans, models and reviews the scene. A scene takes hours of agent work and uses your plan or API credit. Without it Codex does this part |
+| Codex, signed in | Optional with your own picture. Draws the picture of a scene from a description, and a picture of each important object to model from. Without it the objects are modelled from your picture alone |
+
+One of the two agents is enough:
+
+| You have | What happens |
+| --- | --- |
+| Both | Claude Code models and reviews, Codex draws. The way the finished scenes so far were made |
+| Only Claude Code | Bring your own picture (`SCENE_PHOTO`). Everything else is the same, without pictures of single objects |
+| Only Codex | Codex does everything. No full scene has been made this way yet, and it uses much more of your Codex plan |
+
+`SCENE_AGENT=codex` or `claude` chooses who models when both are there.
 
 ```bash
 cp local.env.example local.env   # fill in your paths
@@ -31,14 +87,14 @@ cp local.env.example local.env   # fill in your paths
 ## Use it from any agent
 
 This folder is an [Agent Skill](https://agentskills.io). Link it into Claude Code and Codex, then ask either of them for a scene
-from any folder, for example *"make a photoreal scene: a small Japanese tea room at dusk"*:
+from any folder, for example *"make a photoreal room: a small Japanese tea room at dusk"*:
 
 ```bash
 ./install.sh                    # ~/.claude/skills and ~/.agents/skills
 ./install.sh ~/other/skills     # also for an agent that keeps its skills elsewhere
 ```
 
-Whichever agent you ask, the modelling itself is done by Claude Code and the pictures by Codex.
+Whichever agent you ask, Claude Code does the modelling when it is installed, else Codex.
 
 ## Make a scene
 
@@ -54,7 +110,7 @@ SCENE_PHOTO=~/Pictures/room.jpg ./setwright.sh myroom "keep the green armchair"
 - `tea` is the scene's id: short, new for each scene.
 - Everything about the scene is in `scenes/tea`, which git ignores. Nothing is published.
 - It takes hours. Run it in tmux. If it stops, run the same command again: finished steps are kept.
-- Claude Code runs unattended with its file and shell tools allowed. Use a computer where that is acceptable.
+- The agent runs unattended, with its file and shell tools allowed and no sandbox (Codex's sandbox hides the graphics card). Use a computer where that is acceptable.
 - A picture shows one side of a scene. The rest is invented.
 
 ## Refine a finished scene
@@ -83,7 +139,8 @@ NO_PUSH=1 ./setwright.sh --publish tea   # only writes the files into Aether: lo
 
 | Setting | Default | |
 | --- | --- | --- |
-| `SCENE_MODEL`, `SCENE_EFFORT` | `opus`, `high` | The Claude model and how hard it thinks |
+| `SCENE_AGENT` | `claude` if installed, else `codex` | Who plans, models and reviews |
+| `SCENE_MODEL`, `SCENE_EFFORT` | `opus` (Codex: its default), `high` | The agent's model and how hard it thinks |
 | `SCENE_ROUNDS` | 5 | Most rounds of review and repair |
 | `SCENE_REFS` | 16 | Most pictures of single objects; each uses some of your Codex plan. 0 for none |
 | `BAKE_ROUNDS` | 2 | Most repairs after the bake |

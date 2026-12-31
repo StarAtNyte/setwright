@@ -8,7 +8,7 @@ description: Make a photoreal, walkable 3D place in Blender from a description o
 Everything runs through `setwright.sh` in this skill's own folder (follow the link if the skill is installed as one); below, run it with
 that folder's full path. The bar: photographic, never cartoonish, for every object seen alone from close by.
 
-    ./setwright.sh --check                                     what is missing on this computer (nothing printed: all is there)
+    ./setwright.sh --check                                     what is missing on this computer
     ./setwright.sh <id> "<description>"                        make a scene; the same command goes on after a stop
     SCENE_PHOTO=picture.jpg ./setwright.sh <id> "<what matters in it>"     from the user's picture
     ./setwright.sh --refine <id> "<what the user wants better, in their words>"
@@ -16,7 +16,7 @@ that folder's full path. The bar: photographic, never cartoonish, for every obje
 
 1. Run `--check` first. For what is missing see "What you need" in [README.md](README.md); paths of this computer go in
    `local.env` (copy `local.env.example`), nowhere else.
-2. Choose a short new id. A scene takes hours and uses the graphics card and the user's Claude Code and Codex plans: say so, ask
+2. Choose a short new id. A scene takes hours and uses the graphics card and the user's Claude Code or Codex plan: say so, ask
    first when something else is using the card, and start it so that it outlives your session:
 
        mkdir -p <full path>/scenes/<id>
@@ -58,4 +58,6 @@ Afterwards only what changed needs new light: `BAKE_ONLY='<name regex>' "$here/b
 - One bake at a time. Stop only processes you started.
 - To model or repair by hand, follow [MODELLING.md](MODELLING.md), keep a copy of the scene, and use the tools listed in README.md
   ("Make it better by hand"). Add what a new scene teaches to its "What gives a room away".
-- No paid services: pictures come from Codex (`tools/gen_image.sh`), models from Claude.
+- One agent is enough. Without Codex nothing can draw: ask the user for their own photo and pass it as `SCENE_PHOTO`. Without Claude
+  Code, Codex models and reviews too; tell the user that this uses much more of their Codex plan.
+- No paid services: pictures come from Codex (`tools/gen_image.sh`) or the user, models from the agent.
