@@ -65,7 +65,7 @@ One of the two agents is enough:
 | You have | What happens |
 | --- | --- |
 | Both | Claude Code models and reviews, Codex draws. The way the finished scenes so far were made |
-| Only Claude Code | Bring your own picture (`--photo`). Everything else is the same, without pictures of single objects |
+| Only Claude Code | Bring your own picture: paste it into Claude Code and ask for the place in it, or use `--photo`. Everything else is the same, without pictures of single objects |
 | Only Codex | Codex does everything. No full scene has been made this way yet, and it uses much more of your Codex plan |
 
 `SCENE_AGENT=codex` or `claude` chooses who models when both are there.
@@ -141,6 +141,7 @@ python3 setwright.py --publish tea             # also commits and pushes them to
 | `BAKE_SAMPLES` | 400 | Light samples; fewer is faster and noisier |
 | `BAKE_PARTS` | 4 | Pieces a bake is cut into; more pieces need less memory each |
 | `BAKE_JOBS` | 6 | Most Blender processes at once; each can need 10 GB of RAM, and fewer start when less is free |
+| `CYCLES_DEVICE` | the graphics card, if any | `CPU` renders and bakes on the processor: much slower, for a card that fails |
 
 ## What happens
 

@@ -1,9 +1,13 @@
 """Let Cycles use the graphics card of this computer (imported by the scripts that run inside Blender)."""
+import os
+
 import bpy
 
 
 def use_gpu():
-    """'GPU' when Blender can use one, else 'CPU'."""
+    """'GPU' when Blender can use one, else 'CPU'. CYCLES_DEVICE=CPU leaves the card alone."""
+    if os.environ.get('CYCLES_DEVICE') == 'CPU':
+        return 'CPU'
     prefs = bpy.context.preferences.addons['cycles'].preferences
     for kind in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
         try:

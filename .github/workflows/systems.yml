@@ -17,7 +17,7 @@ jobs:
           - { os: macos-latest, blender: macos-arm64.dmg }
           - { os: ubuntu-latest, blender: linux-x64.tar.xz }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 10
     defaults:
       run:
         shell: bash
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - name: Setup without Pi3X
-        run: python setwright.py --setup --no-pi3x || true
+        run: python setwright.py --setup --no-pi3x || true  # it ends with --check, and nothing else is installed yet
       - name: Every step with stand-ins
         run: |
           .runtime/python/bin/python tests/dry_run.py || .runtime/python/Scripts/python.exe tests/dry_run.py
@@ -34,14 +34,18 @@ jobs:
         run: |
           curl -sSfLO https://download.blender.org/release/Blender5.2/blender-5.2.5-${{ matrix.blender }}
           case "${{ matrix.blender }}" in
-            *.zip) 7z x -y blender-*.zip > /dev/null; mkdir -p "/c/Program Files/Blender Foundation"; mv blender-5.2.5-windows-x64 "/c/Program Files/Blender Foundation/Blender 5.2";;
+            *.zip) 7z x -y blender-*.zip > /dev/null; mkdir -p "/c/Program Files/Blender Foundation"; mv blender-5.2.5-windows-x64 "/c/Program Files/Blender Foundation/Blender 5.2"
+              # these servers have no display driver: a software one beside blender.exe
+              curl -sSfL -o mesa.7z https://github.com/pal1000/mesa-dist-win/releases/download/26.3.3/mesa3d-26.3.3-release-msvc.7z
+              7z x -y -omesa mesa.7z > /dev/null; cp mesa/x64/*.dll "/c/Program Files/Blender Foundation/Blender 5.2/";;
             *.dmg) hdiutil attach -quiet blender-*.dmg -mountpoint /tmp/dmg; cp -R /tmp/dmg/Blender.app /Applications/;;
             *) sudo apt-get install -qqy libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 > /dev/null; tar xf blender-*.tar.xz; echo "$PWD/blender-5.2.5-linux-x64" >> "$GITHUB_PATH";;
           esac
       - name: A tiny real bake
+        env: { CYCLES_DEVICE: CPU, GALLIUM_DRIVER: llvmpipe }
         run: |
           python tools/settings.py
           python tests/small_bake.py small
       - name: Logs
-        if: failure()
+        if: failure() || cancelled()
         run: tail -n 40 small/web/*.log small/trial/*.log || true

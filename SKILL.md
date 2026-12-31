@@ -24,7 +24,6 @@ fails on another system, repair the script rather than working around it, and te
 2. Choose a short new id. A scene takes hours and uses the graphics card and the user's Claude Code or Codex plan: say so, ask
    first when something else is using the card, and start it with `--background`, so that it outlives your session. It then writes
    to `scenes/<id>/scene.log`; `--running <id>` tells by its exit code (0) whether it is still at work.
-
 3. Report from that log and from `scenes/<id>/`: `photo.png`, `finish/plan.md`, `finish/refs/` (pictures of single objects),
    `finish/review_<n>.json` (what still looks fake), `finish/review.png`, `web/look_<n>/` (the baked scene). Look at the pictures
    yourself before you call a scene finished.
@@ -63,4 +62,6 @@ Afterwards only what changed needs new light: `python3 "<tools>/bake_scene.py" C
   ("Make it better by hand"). Add what a new scene teaches to its "What gives a room away".
 - One agent is enough. Without Codex nothing can draw: ask the user for their own photo and pass it with `--photo`. Without Claude
   Code, Codex models and reviews too; tell the user that this uses much more of their Codex plan.
+- A picture the user pasted into the chat is a picture of their own: pass its file with `--photo` (Claude Code names the path beside a
+  pasted picture). When you can see it but have no file, ask them to save it and give you the path; never describe it from memory instead.
 - No paid services: pictures come from Codex (`tools/gen_image.py`) or the user, models from the agent.

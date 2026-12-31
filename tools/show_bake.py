@@ -27,10 +27,11 @@ def load(path):
         mat.get('extensions', {}).pop('KHR_materials_unlit', None)
     head = json.dumps(doc).encode()
     head += b' ' * (-len(head) % 4)
-    with tempfile.NamedTemporaryFile(suffix='.glb') as f:
-        f.write(struct.pack('<4sII', b'glTF', 2, len(raw) - n + len(head)) + struct.pack('<I4s', len(head), b'JSON') + head + raw[20 + n:])
-        f.flush()
-        bpy.ops.import_scene.gltf(filepath=f.name)
+    with tempfile.TemporaryDirectory() as folder:  # closed before it is imported: Windows does not open a file twice
+        path = os.path.join(folder, 'baked.glb')
+        with open(path, 'wb') as f:
+            f.write(struct.pack('<4sII', b'glTF', 2, len(raw) - n + len(head)) + struct.pack('<I4s', len(head), b'JSON') + head + raw[20 + n:])
+        bpy.ops.import_scene.gltf(filepath=path)
 
 
 load(glb)
