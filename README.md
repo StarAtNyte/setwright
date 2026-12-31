@@ -161,7 +161,8 @@ python3 setwright.py --publish tea             # also commits and pushes them to
 ## Make it better by hand
 
 One run gives a good first version, and `--refine` repeats the rounds. To work on single objects yourself: the scene is
-`scenes/<id>/finish/authored.blend`; ask Claude Code to improve a copy of it, or open it in Blender. Then, with
+`scenes/<id>/finish/authored.blend`. Open a copy in Blender and work on it yourself, or together with your agent through
+[Blender MCP](https://github.com/ahujasid/blender-mcp), or let the agent improve it without a window. Then, with
 `T=tools` and `F=scenes/<id>/finish`:
 
 ```bash

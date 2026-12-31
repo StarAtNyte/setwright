@@ -52,6 +52,12 @@ Do the same loop yourself when the user wants one thing better now, or brings an
    by night. If the same fault survives three repairs, build that object anew another way. Stop when the user's limit is reached,
    and say plainly what is still wrong.
 
+**With Blender open.** When the user wants to watch or join in, do this loop in their open Blender instead of a hidden one: through the
+tools of [Blender MCP](https://github.com/ahujasid/blender-mcp), if this session has them (else offer to set it up: its add-on in Blender,
+its server in the agent). Work in small steps, look at the viewport or a small render after each, and leave alone what the user is
+changing. Save a copy before the first change. The close-up tools read a saved file, so save before you run them. Bake without a window: it
+takes hours and would block the open one.
+
 Afterwards only what changed needs new light: `python3 "<tools>/bake_scene.py" COPY.blend scenes/<id>/web --only '<name regex>'`.
 
 ## Rules
