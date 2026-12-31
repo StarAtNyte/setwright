@@ -16,7 +16,7 @@ side-by-side checks). AnyScene has its props made by a paid image-to-3D service;
 ## Examples
 
 These rooms run in the browser; click one to walk in it. They were made with the scripts Setwright grew from: same modelling, review
-and bake, but with another camera model (Pi3X) and before the object pictures were added.
+and bake, but before the object pictures were added.
 
 | The picture that went in | The room that came out |
 | --- | --- |
@@ -55,7 +55,7 @@ Or in words, to Claude Code or Codex: *"make a photoreal Marrakech courtyard"*, 
 | An NVIDIA graphics card | The scenes in the gallery were made on an RTX 4090 with 32 GB of RAM, on Linux. Nothing smaller has been tried |
 | [Blender](https://www.blender.org/download/) 5.2 | |
 | Python with a few packages | `./setup.sh` gets it |
-| [MapAnything](https://github.com/facebookresearch/map-anything), optional but recommended | `./setup.sh` gets it too. It estimates from the picture where it was taken from, the lens, and how far away things are, so the agent starts from measurements and corrects them against the lines of the picture. Without it (`./setup.sh --no-camera-model`) the agent works all of that out itself. Free for commercial work too |
+| [Pi3X](https://github.com/yyfz/Pi3), optional but recommended | `./setup.sh` gets it too. It estimates where the picture was taken from and how far away things are, so the scene matches the picture more closely. Without it (`./setup.sh --no-pi3x`) the agent works that out from the lines of the picture. Its weights are for **non-commercial use only**: leave it out for commercial work |
 | [Claude Code](https://code.claude.com), signed in | Plans, models and reviews the scene. A scene takes hours of agent work and uses your plan or API credit. Without it Codex does this part |
 | Codex, signed in | Optional with your own picture. Draws the picture of a scene from a description, and a picture of each important object to model from. Without it the objects are modelled from your picture alone |
 
@@ -70,7 +70,7 @@ One of the two agents is enough:
 `SCENE_AGENT=codex` or `claude` chooses who models when both are there.
 
 ```bash
-./setup.sh                       # Python and MapAnything, about 12 GB, into .runtime/
+./setup.sh                       # Python and Pi3X, about 12 GB, into .runtime/
 cp local.env.example local.env   # where Blender is, if it is not on the PATH
 ./setwright.sh --check          # what is missing, if anything
 ```
@@ -143,7 +143,7 @@ NO_PUSH=1 ./setwright.sh --publish tea   # only writes the files into Aether: lo
 
 ## What happens
 
-1. **Picture and camera.** The picture is made or copied, and MapAnything finds where it was taken from.
+1. **Picture and camera.** The picture is made or copied, and Pi3X finds where it was taken from.
 2. **Plan.** Claude lists what is in the scene, with real sizes, and picks the objects that decide whether it looks real. Codex
    draws each of them alone, as it is in the picture of the scene.
 3. **Modelling.** Claude builds every object as real geometry by [MODELLING.md](MODELLING.md), the picked

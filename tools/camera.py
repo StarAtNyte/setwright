@@ -1,26 +1,29 @@
-"""Find where a photograph was taken from, and coloured 3D points of what it shows, with MapAnything.
+"""Find where a photograph was taken from, and coloured 3D points of what it shows, with Pi3X.
 
-python camera.py PHOTO OUT_DIR MODEL_DIR
+python camera.py PHOTO OUT_DIR PI3_REPO CHECKPOINT
 
-MODEL_DIR holds config.json and model.safetensors of facebook/map-anything-apache (setup.sh). Writes OUT_DIR/cameras.json
-(OpenCV camera-to-world, world Z up, predicted metres, not calibrated) and OUT_DIR/reference_samples.npz (vertices, colors,
-pixel_yx). Uses the graphics card when one is visible, else the processor.
+Writes OUT_DIR/cameras.json (OpenCV camera-to-world, world Z up, predicted metres, not calibrated) and
+OUT_DIR/reference_samples.npz (vertices, colors, pixel_yx). Uses the graphics card when one is visible, else the processor.
 
-The alignment with the floor and the files it writes are taken from AHA-3D (tools/pi3x/reconstruct.py and geometry.py),
-Copyright 2026 Congrong Xu, Apache License 2.0 (licenses/AHA-3D-LICENSE.txt). Changed: MapAnything instead of Pi3X, one
-photograph only, no video, no run reports, also runs without a graphics card.
+Taken from AHA-3D (tools/pi3x/reconstruct.py and geometry.py), Copyright 2026 Congrong Xu, Apache License 2.0
+(licenses/AHA-3D-LICENSE.txt). Changed: one photograph only, no video, no run reports, also runs without a graphics card.
 """
 import json
+import math
 import os
 import sys
 
 import numpy as np
 import torch
 from PIL import Image
-from mapanything.models import MapAnything
+from safetensors.torch import load_file
 
-photo, out, model_dir = sys.argv[1:4]
-SIDE, MAX_POINTS = 518, 350000  # the longest side MapAnything was trained on; the lens is worse at larger sizes
+photo, out, repo, checkpoint = sys.argv[1:5]
+sys.path.insert(0, repo)
+from pi3.models.pi3x import Pi3X  # noqa: E402
+from pi3.utils.geometry import depth_normal_edge, recover_intrinsic_from_rays_d  # noqa: E402
+
+PIXELS, CONFIDENCE, MAX_POINTS = 255000, 0.5, 350000
 
 
 def stats(a):
@@ -80,19 +83,34 @@ def world_alignment(points,valid,cameras):
 
 image = Image.open(photo).convert('RGB')
 ow, oh = image.size
-width, height = (round(v * SIDE / max(ow, oh) / 14) * 14 for v in (ow, oh))
+ratio = math.sqrt(PIXELS / (ow * oh))
+tw, th = ow * ratio, oh * ratio
+kw, kh = max(1, round(tw / 14)), max(1, round(th / 14))
+while kw * kh * 196 > PIXELS:
+    if kw / kh > tw / th and kw > 1:
+        kw -= 1
+    else:
+        kh -= 1
+width, height = kw * 14, kh * 14
 rgb = np.asarray(image.resize((width, height), Image.Resampling.LANCZOS))[None]
 
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
-torch.hub.set_dir(os.path.join(model_dir, 'hub'))  # the code of its image encoder, fetched once
-model = MapAnything.from_pretrained(model_dir).to(device).eval()
-mean, std = (torch.tensor(v).view(1, 3, 1, 1) for v in ((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)))
-pixels = torch.from_numpy(rgb.copy()).permute(0, 3, 1, 2).float().div_(255)
-view = {'img': ((pixels - mean) / std).to(device), 'data_norm_type': ['dinov2']}
-pred = model.infer([view], use_amp=device == 'cuda', amp_dtype='bf16', apply_mask=True, mask_edges=True)[0]
-points, poses, k = (pred[n].float().cpu().numpy() for n in ('pts3d', 'camera_poses', 'intrinsics'))
-valid = pred['mask'][..., 0].cpu().numpy().astype(bool) & np.isfinite(points).all(-1)
-if valid.sum() < 100:
+model = Pi3X(use_multimodal=False).eval()
+mismatch = model.load_state_dict(load_file(checkpoint), strict=False)
+extra = ('depth_encoder.', 'depth_emb', 'ray_embed.', 'pose_inject_blk.')
+if mismatch.missing_keys or any(not k.startswith(extra) for k in mismatch.unexpected_keys):
+    raise SystemExit('the checkpoint does not match Pi3X')
+model = model.to(device)
+pixels = torch.from_numpy(rgb.copy()).permute(0, 3, 1, 2).float().div_(255)[None].to(device)
+with torch.inference_mode():
+    with torch.autocast('cuda', dtype=torch.bfloat16, enabled=device == 'cuda'):  # a processor needs full precision
+        res = model(pixels)
+    k = recover_intrinsic_from_rays_d(res['rays'], force_center_principal_point=True)
+    conf = torch.sigmoid(res['conf'][..., 0])
+    smooth = ~depth_normal_edge(res['local_points'], rtol=0.03, mask=conf > 0.1)
+points, poses, k = (v.float().cpu().numpy()[0] for v in (res['points'], res['camera_poses'], k))
+valid = ((conf > CONFIDENCE) & smooth).cpu().numpy()[0]
+if valid.sum() < 100 or not np.isfinite(points).all():
     raise SystemExit('too few reliable points in this picture')
 
 transform, floor = world_alignment(points, valid, poses)
